@@ -10,6 +10,7 @@ import {
   FileText,
   Image as ImageIcon,
   Loader2,
+  Menu,
   Mic,
   MicOff,
   Paperclip,
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 import ChatMessage from "@/components/chat/ChatMessage";
 import Sidebar from "@/components/sidebar/Sidebar";
+import { BuddyMark } from "@/components/ui/BuddyLogo";
 import HandsFreeBar from "@/components/voice/HandsFreeBar";
 import { useAuth } from "@/hooks/useAuth";
 import { useHandsFreeVoice } from "@/hooks/useHandsFreeVoice";
@@ -79,6 +81,8 @@ export default function ChatWorkspace() {
   const [generating, setGenerating] = useState(false);
   const [errorBanner, setErrorBanner] = useState("");
   const [needsReconnect, setNeedsReconnect] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const queryAppliedRef = useRef(false);
 
   const abortRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -173,6 +177,23 @@ export default function ChatWorkspace() {
   useEffect(() => {
     loadWorkspaceData();
   }, [loadWorkspaceData]);
+
+  // Support deep links from Dashboard: /chat?c=<id> or /chat?prompt=<text>
+  useEffect(() => {
+    if (queryAppliedRef.current || !user?.has_connected_provider || typeof window === "undefined") {
+      return;
+    }
+    const params = new URLSearchParams(window.location.search);
+    const convId = params.get("c");
+    const promptParam = params.get("prompt");
+    if (convId) {
+      queryAppliedRef.current = true;
+      handleSelectConversation(convId);
+    } else if (promptParam) {
+      queryAppliedRef.current = true;
+      setInput(promptParam);
+    }
+  }, [user?.has_connected_provider]);
 
   // Debounced conversation search (does not re-fetch providers or models)
   useEffect(() => {
@@ -592,7 +613,7 @@ export default function ChatWorkspace() {
 
   if (loading || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-buddy-bg text-sm text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-buddy-bg text-sm text-buddy-muted">
         Loading Buddy AI...
       </div>
     );
@@ -603,8 +624,11 @@ export default function ChatWorkspace() {
     -1
   );
 
+  const activeConversationTitle =
+    conversations.find((c) => c.id === activeConversationId)?.title || "New Conversation";
+
   return (
-    <div className="flex h-screen overflow-hidden bg-buddy-bg text-slate-100">
+    <div className="flex h-screen overflow-hidden bg-buddy-bg text-buddy-text">
       <Sidebar
         user={user}
         conversations={conversations}
@@ -616,17 +640,33 @@ export default function ChatWorkspace() {
         onTogglePin={handleTogglePin}
         onDeleteConversation={handleDeleteConversation}
         onLogout={logout}
+        mobileOpen={mobileSidebarOpen}
+        onMobileClose={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Top Bar with Provider & Model Selectors */}
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-buddy-border bg-buddy-surface/70 px-5 py-3">
-          <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        {/* Top Bar with Mobile Drawer Toggle, Active Title, Provider & Model Selectors */}
+        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-buddy-border bg-buddy-surface/90 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(true)}
+              aria-label="Open conversations sidebar"
+              className="rounded-lg p-1.5 text-buddy-muted hover:bg-buddy-hover hover:text-buddy-text lg:hidden"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <span className="hidden truncate text-sm font-semibold text-buddy-text md:inline max-w-[200px]">
+              {activeConversationTitle}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
             <select
               aria-label="Select AI Provider"
               value={selectedProvider}
               onChange={(e) => setSelectedProvider(e.target.value)}
-              className="rounded-xl border border-buddy-border bg-buddy-bg px-3 py-1.5 text-xs font-medium text-white focus:border-sky-400 focus:outline-none"
+              className="rounded-lg border border-buddy-border bg-buddy-bg px-2.5 py-1.5 text-xs font-medium text-buddy-text focus:border-buddy-accent focus:outline-none"
             >
               {connections.map((c) => (
                 <option key={c.id} value={c.provider}>
@@ -639,7 +679,7 @@ export default function ChatWorkspace() {
               aria-label="Select Model"
               value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value)}
-              className="max-w-[240px] rounded-xl border border-buddy-border bg-buddy-bg px-3 py-1.5 text-xs font-medium text-sky-300 focus:border-sky-400 focus:outline-none"
+              className="max-w-[210px] rounded-lg border border-buddy-border bg-buddy-bg px-2.5 py-1.5 font-mono text-xs font-medium text-buddy-accent focus:border-buddy-accent focus:outline-none"
             >
               {providerModels.map((m) => (
                 <option key={`${m.provider}-${m.id}`} value={m.id}>
@@ -647,10 +687,6 @@ export default function ChatWorkspace() {
                 </option>
               ))}
             </select>
-          </div>
-
-          <div className="text-xs text-slate-400">
-            Your AI. Your Voice. <span className="text-sky-400">Your Buddy.</span>
           </div>
         </header>
 
@@ -673,7 +709,7 @@ export default function ChatWorkspace() {
 
         {/* Error / Reconnect Banner */}
         {(errorBanner || voiceError) && (
-          <div className="mx-5 mt-3 flex items-center justify-between gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+          <div className="mx-4 mt-3 flex items-center justify-between gap-3 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300 sm:mx-6">
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
               <span>{errorBanner || voiceError}</span>
@@ -681,7 +717,7 @@ export default function ChatWorkspace() {
             {needsReconnect && (
               <Link
                 href="/settings/providers"
-                className="shrink-0 rounded-lg bg-rose-500 px-3 py-1 font-semibold text-white hover:bg-rose-400"
+                className="shrink-0 rounded-md bg-rose-500 px-3 py-1 font-semibold text-white hover:bg-rose-400"
               >
                 Reconnect Key
               </Link>
@@ -693,17 +729,16 @@ export default function ChatWorkspace() {
         <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
           {messages.length === 0 ? (
             <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center text-center">
-              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 shadow-lg shadow-sky-500/20">
-                <Sparkles className="h-7 w-7 text-white" />
-              </div>
-              <h1 className="text-2xl font-bold text-white">
-                How can I help you today, {user.full_name.split(" ")[0]}?
+              <BuddyMark size={48} className="mb-5 shadow-buddy-md" />
+              <h1 className="text-2xl font-bold tracking-tight text-buddy-text sm:text-3xl">
+                How can I help, {user.full_name.split(" ")[0]}?
               </h1>
-              <p className="mt-2 text-sm text-slate-400">
-                Ask questions, write and debug code, analyze uploaded documents, or use your voice.
-                Responses are powered by your connected {selectedProvider || "AI"} key.
+              <p className="mt-2 max-w-md text-sm text-buddy-muted">
+                Ask anything, analyze documents, capture camera snapshots, or use voice mode—powered
+                by your <span className="font-medium text-buddy-text">{selectedProvider || "AI"}</span>{" "}
+                connection.
               </p>
-              <div className="mt-6 grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="mt-7 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {[
                   "Explain how AES-GCM encryption protects API keys",
                   "Write a clean FastAPI health check and test",
@@ -714,7 +749,7 @@ export default function ChatWorkspace() {
                     key={prompt}
                     type="button"
                     onClick={() => sendMessage({ text: prompt })}
-                    className="rounded-xl border border-buddy-border bg-buddy-card/70 p-3.5 text-left text-xs text-slate-300 transition hover:border-sky-400/50 hover:text-white"
+                    className="rounded-xl border border-buddy-border bg-buddy-surface p-3.5 text-left text-xs leading-relaxed text-buddy-muted transition-colors hover:border-buddy-accent/60 hover:bg-buddy-card hover:text-buddy-text"
                   >
                     {prompt}
                   </button>
@@ -722,7 +757,7 @@ export default function ChatWorkspace() {
               </div>
             </div>
           ) : (
-            <div className="mx-auto max-w-4xl space-y-5">
+            <div className="mx-auto max-w-3xl space-y-6">
               {messages.map((msg, idx) => (
                 <ChatMessage
                   key={msg.id}
@@ -744,24 +779,24 @@ export default function ChatWorkspace() {
         </main>
 
         {/* Chat Input Dock */}
-        <footer className="border-t border-buddy-border bg-buddy-surface/80 px-4 py-3 sm:px-8">
+        <footer className="border-t border-buddy-border bg-buddy-surface/70 px-4 py-3 sm:px-8">
           <TrainBookingPanel task={activeAgentTask} onTaskUpdated={setActiveAgentTask} />
-          <div className="mx-auto max-w-4xl">
+          <div className="mx-auto max-w-3xl">
             {(attachedFiles.length > 0 || attachedImages.length > 0) && (
-              <div className="mb-2 flex flex-wrap gap-2">
+              <div className="mb-2.5 flex flex-wrap gap-2">
                 {attachedFiles.map((f) => (
                   <span
                     key={f.id}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-xs text-sky-200"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-buddy-border bg-buddy-card px-2.5 py-1 text-xs text-buddy-text"
                   >
-                    <FileText className="h-3.5 w-3.5" />
+                    <FileText className="h-3.5 w-3.5 text-buddy-accent" />
                     {f.original_filename}
                     <button
                       type="button"
                       onClick={() =>
                         setAttachedFiles((prev) => prev.filter((item) => item.id !== f.id))
                       }
-                      className="text-sky-300 hover:text-white"
+                      className="text-buddy-subtle hover:text-buddy-text"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -770,12 +805,12 @@ export default function ChatWorkspace() {
                 {attachedImages.map((img) => (
                   <span
                     key={img.id}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-2 py-1 text-xs text-indigo-200"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-buddy-border bg-buddy-card px-2 py-1 text-xs text-buddy-text"
                   >
                     <img
                       src={imagesApi.fileUrl(img.file_url)}
                       alt="Attachment"
-                      className="h-6 w-6 rounded object-cover"
+                      className="h-5 w-5 rounded object-cover"
                     />
                     <span className="max-w-[120px] truncate">{img.prompt || "Image"}</span>
                     <button
@@ -783,7 +818,7 @@ export default function ChatWorkspace() {
                       onClick={() =>
                         setAttachedImages((prev) => prev.filter((item) => item.id !== img.id))
                       }
-                      className="text-indigo-300 hover:text-white"
+                      className="text-buddy-subtle hover:text-buddy-text"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -792,7 +827,7 @@ export default function ChatWorkspace() {
               </div>
             )}
 
-            <div className="relative flex items-end gap-2 rounded-2xl border border-buddy-border bg-buddy-bg p-2.5 focus-within:border-sky-400">
+            <div className="relative flex items-end gap-1.5 rounded-xl border border-buddy-border bg-buddy-card p-2 shadow-buddy-sm focus-within:border-buddy-accent">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -817,7 +852,7 @@ export default function ChatWorkspace() {
                   title="Attach image, camera, generate image, or document"
                   disabled={uploading || generating}
                   onClick={() => setShowAttachMenu((v) => !v)}
-                  className="rounded-xl p-2 text-slate-400 hover:bg-slate-800 hover:text-white disabled:opacity-50"
+                  className="rounded-lg p-2 text-buddy-muted transition-colors hover:bg-buddy-hover hover:text-buddy-text disabled:opacity-50"
                 >
                   {uploading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -826,16 +861,16 @@ export default function ChatWorkspace() {
                   )}
                 </button>
                 {showAttachMenu && (
-                  <div className="absolute bottom-12 left-0 z-30 w-48 rounded-xl border border-buddy-border bg-buddy-card p-1.5 shadow-xl">
+                  <div className="absolute bottom-12 left-0 z-30 w-52 rounded-xl border border-buddy-border bg-buddy-surface p-1.5 shadow-buddy-lg">
                     <button
                       type="button"
                       onClick={() => {
                         setShowAttachMenu(false);
                         imageInputRef.current?.click();
                       }}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-200 hover:bg-slate-800"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-buddy-text hover:bg-buddy-hover"
                     >
-                      <ImageIcon className="h-3.5 w-3.5 text-sky-400" />
+                      <ImageIcon className="h-3.5 w-3.5 text-buddy-accent" />
                       Upload Image
                     </button>
                     <button
@@ -844,7 +879,7 @@ export default function ChatWorkspace() {
                         setShowAttachMenu(false);
                         setShowCameraModal(true);
                       }}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-200 hover:bg-slate-800"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-buddy-text hover:bg-buddy-hover"
                     >
                       <Camera className="h-3.5 w-3.5 text-emerald-400" />
                       Open Camera
@@ -855,9 +890,9 @@ export default function ChatWorkspace() {
                         setShowAttachMenu(false);
                         setShowImageGenModal(true);
                       }}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-200 hover:bg-slate-800"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-buddy-text hover:bg-buddy-hover"
                     >
-                      <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+                      <Sparkles className="h-3.5 w-3.5 text-buddy-warm" />
                       Generate Image
                     </button>
                     <button
@@ -866,9 +901,9 @@ export default function ChatWorkspace() {
                         setShowAttachMenu(false);
                         fileInputRef.current?.click();
                       }}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-200 hover:bg-slate-800"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-buddy-text hover:bg-buddy-hover"
                     >
-                      <Paperclip className="h-3.5 w-3.5 text-amber-400" />
+                      <Paperclip className="h-3.5 w-3.5 text-buddy-muted" />
                       Attach Document
                     </button>
                   </div>
@@ -886,10 +921,10 @@ export default function ChatWorkspace() {
                           setInput((prev) => (prev ? `${prev} ${transcript}` : transcript))
                         )
                   }
-                  className={`rounded-xl p-2 transition ${
+                  className={`rounded-lg p-2 transition-colors ${
                     listening
-                      ? "bg-rose-500/20 text-rose-400"
-                      : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                      ? "bg-rose-500/15 text-rose-400"
+                      : "text-buddy-muted hover:bg-buddy-hover hover:text-buddy-text"
                   }`}
                 >
                   {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -907,7 +942,7 @@ export default function ChatWorkspace() {
                   }
                 }}
                 placeholder="Message Buddy AI... (Enter to send, Shift+Enter for new line)"
-                className="max-h-40 flex-1 resize-none bg-transparent py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none"
+                className="max-h-40 flex-1 resize-none bg-transparent px-1 py-1.5 text-sm text-buddy-text placeholder-buddy-subtle focus:outline-none"
               />
 
               {generating ? (
@@ -915,7 +950,7 @@ export default function ChatWorkspace() {
                   type="button"
                   onClick={handleStop}
                   title="Stop generation"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-400"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-400"
                 >
                   <Square className="h-3.5 w-3.5 fill-current" />
                   Stop
@@ -925,7 +960,7 @@ export default function ChatWorkspace() {
                   type="button"
                   onClick={() => sendMessage({ text: input })}
                   disabled={!input.trim()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-sky-400 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-buddy-accent px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-buddy-accentHover disabled:opacity-40"
                 >
                   <Send className="h-3.5 w-3.5" />
                   Send

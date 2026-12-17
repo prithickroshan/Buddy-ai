@@ -2,23 +2,43 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+:root,
+html.dark {
   color-scheme: dark;
+  --buddy-bg-rgb: 11 12 15;
+  --buddy-surface-rgb: 17 19 24;
+  --buddy-card-rgb: 23 26 33;
+  --buddy-hover-rgb: 31 36 46;
+  --buddy-border-rgb: 38 42 54;
+  --buddy-text-rgb: 243 244 246;
+  --buddy-muted-rgb: 156 163 175;
+  --buddy-subtle-rgb: 107 114 128;
+  --buddy-accent-rgb: 79 109 245;
+  --buddy-accent-hover-rgb: 99 126 255;
+  --buddy-warm-rgb: 229 153 52;
 }
 
 html.light {
   color-scheme: light;
+  --buddy-bg-rgb: 248 247 244;
+  --buddy-surface-rgb: 255 255 255;
+  --buddy-card-rgb: 255 255 255;
+  --buddy-hover-rgb: 241 239 234;
+  --buddy-border-rgb: 226 224 218;
+  --buddy-text-rgb: 17 19 24;
+  --buddy-muted-rgb: 82 88 102;
+  --buddy-subtle-rgb: 138 144 158;
+  --buddy-accent-rgb: 59 91 219;
+  --buddy-accent-hover-rgb: 54 79 199;
+  --buddy-warm-rgb: 217 119 6;
 }
 
 body {
-  @apply bg-buddy-bg text-slate-100 antialiased;
+  @apply bg-buddy-bg text-buddy-text antialiased font-sans;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-html.light body {
-  @apply bg-slate-50 text-slate-900;
-}
-
-/* Custom subtle scrollbars */
+/* Precision hairline scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -29,9 +49,89 @@ html.light body {
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-slate-700/70 rounded-full;
+  background: rgb(var(--buddy-border-rgb) / 0.85);
+  border-radius: 9999px;
 }
 
-html.light ::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 rounded-full;
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--buddy-subtle-rgb) / 0.7);
+}
+
+/* Subtle editorial prose styling for assistant messages */
+.buddy-prose {
+  @apply text-sm leading-7 text-buddy-text;
+}
+
+.buddy-prose p {
+  @apply my-2.5 first:mt-0 last:mb-0;
+}
+
+.buddy-prose h1,
+.buddy-prose h2,
+.buddy-prose h3 {
+  @apply mt-5 mb-2 font-semibold tracking-tight text-buddy-text first:mt-0;
+}
+
+.buddy-prose h1 {
+  @apply text-lg;
+}
+
+.buddy-prose h2 {
+  @apply text-base;
+}
+
+.buddy-prose h3 {
+  @apply text-sm;
+}
+
+.buddy-prose ul,
+.buddy-prose ol {
+  @apply my-2.5 pl-5 space-y-1;
+}
+
+.buddy-prose ul {
+  @apply list-disc;
+}
+
+.buddy-prose ol {
+  @apply list-decimal;
+}
+
+.buddy-prose blockquote {
+  @apply my-3 border-l-2 border-buddy-accent pl-3.5 text-buddy-muted italic;
+}
+
+.buddy-prose a {
+  @apply text-buddy-accent underline underline-offset-2 hover:text-buddy-accentHover;
+}
+
+.buddy-prose table {
+  @apply my-3 w-full border-collapse text-xs;
+}
+
+.buddy-prose th,
+.buddy-prose td {
+  @apply border border-buddy-border px-3 py-2 text-left;
+}
+
+.buddy-prose th {
+  @apply bg-buddy-surface font-semibold text-buddy-text;
+}
+
+.buddy-prose hr {
+  @apply my-4 border-buddy-border;
+}
+
+/* Voice bar subtle waveform animation */
+@keyframes buddy-wave {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-buddy-wave {
+  animation: buddy-wave 1.1s ease-in-out infinite;
 }

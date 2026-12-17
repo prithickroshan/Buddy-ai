@@ -17,9 +17,9 @@ import {
   Trash2,
   Volume2,
 } from "lucide-react";
+import AppShell from "@/components/layout/AppShell";
 import ProviderManager from "@/components/providers/ProviderManager";
 import VoiceCloningManager from "@/components/settings/VoiceCloningManager";
-import BuddyLogo from "@/components/ui/BuddyLogo";
 import { useAuth } from "@/hooks/useAuth";
 import { useVoice } from "@/hooks/useVoice";
 import { authApi, filesApi, imagesApi, memoryApi, settingsApi, usageApi } from "@/services/api";
@@ -195,28 +195,27 @@ export default function SettingsPage() {
 
   if (loading || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-buddy-bg text-sm text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-buddy-bg text-sm text-buddy-muted">
         Loading settings...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-buddy-bg text-slate-100">
-      <header className="border-b border-buddy-border bg-buddy-surface/80 px-6 py-4">
-        <div className="mx-auto flex max-w-6xl items-center justify-between">
-          <BuddyLogo />
-          <Link
-            href={user.has_connected_provider ? "/chat" : "/onboarding/provider"}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-400"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {user.has_connected_provider ? "Back to Chat" : "Connect Provider"}
-          </Link>
-        </div>
-      </header>
-
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-6 py-8 md:grid-cols-4">
+    <AppShell
+      title="Settings"
+      subtitle="Manage your profile, AI providers, voice preferences, privacy, and usage"
+      actions={
+        <Link
+          href={user.has_connected_provider ? "/chat" : "/onboarding/provider"}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-buddy-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-buddy-accentHover"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          {user.has_connected_provider ? "Back to Chat" : "Connect Provider"}
+        </Link>
+      }
+    >
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
         {/* Sidebar Tabs */}
         <nav className="space-y-1">
           {TABS.map((tab) => {
@@ -227,13 +226,13 @@ export default function SettingsPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-medium transition ${
+                className={`flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-left text-xs font-medium transition-colors ${
                   active
-                    ? "bg-sky-500/15 text-sky-300"
-                    : "text-slate-400 hover:bg-slate-800/70 hover:text-white"
+                    ? "bg-buddy-accent/15 text-buddy-text border border-buddy-border"
+                    : "text-buddy-muted hover:bg-buddy-hover hover:text-buddy-text border border-transparent"
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className={`h-4 w-4 ${active ? "text-buddy-accent" : "text-buddy-subtle"}`} />
                 {tab.label}
               </button>
             );
@@ -243,13 +242,13 @@ export default function SettingsPage() {
         {/* Main Content */}
         <div className="md:col-span-3 space-y-6">
           {savedMsg && (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-300">
+            <div className="flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-400">
               <CheckCircle2 className="h-4 w-4" />
               {savedMsg}
             </div>
           )}
           {errorMsg && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300">
+            <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-400">
               {errorMsg}
             </div>
           )}
@@ -937,6 +936,6 @@ export default function SettingsPage() {
           )}
         </div>
       </div>
-    </div>
+    </AppShell>
   );
 }

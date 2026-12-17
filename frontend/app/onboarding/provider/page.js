@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut, Settings, Sparkles } from "lucide-react";
+import { CheckCircle2, LogOut, Settings } from "lucide-react";
 import BuddyLogo from "@/components/ui/BuddyLogo";
 import ProviderSetupCard from "@/components/providers/ProviderSetupCard";
 import { useAuth } from "@/hooks/useAuth";
@@ -20,29 +20,29 @@ export default function OnboardingProviderPage() {
 
   if (loading || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-buddy-bg text-sm text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-buddy-bg text-sm text-buddy-muted">
         Loading your workspace...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-buddy-bg text-slate-100">
-      <header className="border-b border-buddy-border bg-buddy-surface/80 px-6 py-4">
-        <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <BuddyLogo showTagline />
-          <div className="flex items-center gap-3">
+    <div className="min-h-screen bg-buddy-bg text-buddy-text">
+      <header className="border-b border-buddy-border bg-buddy-surface px-5 py-3.5 sm:px-8">
+        <div className="mx-auto flex max-w-4xl items-center justify-between">
+          <BuddyLogo variant="sidebar" showTagline />
+          <div className="flex items-center gap-2">
             <Link
               href="/settings"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-buddy-border px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-buddy-border bg-buddy-card px-3 py-1.5 text-xs font-medium text-buddy-muted transition-colors hover:text-buddy-text"
             >
               <Settings className="h-3.5 w-3.5" />
-              Account Settings
+              Settings
             </Link>
             <button
               type="button"
               onClick={logout}
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-buddy-muted transition-colors hover:bg-buddy-hover hover:text-buddy-text"
             >
               <LogOut className="h-3.5 w-3.5" />
               Sign Out
@@ -51,23 +51,38 @@ export default function OnboardingProviderPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-10">
-        <div className="mb-8 rounded-2xl border border-sky-500/30 bg-gradient-to-br from-sky-500/10 via-buddy-card to-indigo-500/10 p-6">
-          <div className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sky-400">
-            <Sparkles className="h-3.5 w-3.5" />
-            Welcome to Buddy AI, {user.full_name}
-          </div>
-          <h1 className="text-2xl font-bold text-white sm:text-3xl">Connect Your AI Provider</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
-            Buddy AI uses your own AI provider account to generate intelligent responses. Connect
-            your API key to start using Buddy AI.
+      <main className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
+        {/* Step Progress */}
+        <div className="mb-8 flex flex-wrap items-center gap-3 text-xs">
+          <span className="inline-flex items-center gap-1.5 font-medium text-emerald-400">
+            <CheckCircle2 className="h-4 w-4" />
+            1. Account Created
+          </span>
+          <span className="text-buddy-border">/</span>
+          <span className="inline-flex items-center gap-1.5 font-semibold text-buddy-accent">
+            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-buddy-accent text-[10px] text-white">
+              2
+            </span>
+            Connect AI Provider
+          </span>
+          <span className="text-buddy-border">/</span>
+          <span className="text-buddy-subtle">3. Open Workspace</span>
+        </div>
+
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold tracking-tight text-buddy-text sm:text-3xl">
+            Welcome, {user.full_name}
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-buddy-muted">
+            Connect your own Groq, OpenAI, or local Ollama provider to activate your Buddy AI
+            workspace. Your credentials are encrypted with AES-256-GCM.
           </p>
         </div>
 
         <ProviderSetupCard
           onConnected={async () => {
             await refreshUser();
-            router.push("/chat");
+            router.push("/dashboard");
           }}
         />
       </main>

@@ -11,7 +11,6 @@ import {
   PhoneOff,
   PlayCircle,
   Radio,
-  Sparkles,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -19,63 +18,63 @@ import { VOICE_STATES } from "@/hooks/useHandsFreeVoice";
 
 const STATE_CONFIG = {
   [VOICE_STATES.DISABLED]: {
-    label: "Hands-Free: Off",
-    badgeClass: "border-slate-700 bg-slate-800/70 text-slate-400",
-    dotClass: "bg-slate-500",
+    label: "Hands-Free Off",
+    badgeClass: "border-buddy-border bg-buddy-card text-buddy-muted",
+    dotClass: "bg-buddy-subtle",
   },
   [VOICE_STATES.STANDBY]: {
-    label: 'Standby • Say "Hey Buddy"',
-    badgeClass: "border-sky-500/40 bg-sky-500/10 text-sky-300",
-    dotClass: "bg-sky-400 animate-pulse",
+    label: 'Standby · Say "Hey Buddy"',
+    badgeClass: "border-buddy-accent/40 bg-buddy-accent/10 text-buddy-accent",
+    dotClass: "bg-buddy-accent animate-pulse",
   },
   [VOICE_STATES.WAKE_WORD_DETECTED]: {
     label: "Wake Word Detected",
-    badgeClass: "border-amber-400/50 bg-amber-500/15 text-amber-300",
-    dotClass: "bg-amber-400 animate-ping",
+    badgeClass: "border-buddy-warm/40 bg-buddy-warm/15 text-buddy-warm",
+    dotClass: "bg-buddy-warm animate-ping",
   },
   [VOICE_STATES.LISTENING]: {
-    label: "Continuous Listening",
-    badgeClass: "border-emerald-500/50 bg-emerald-500/15 text-emerald-300",
+    label: "Listening",
+    badgeClass: "border-emerald-500/40 bg-emerald-500/10 text-emerald-400",
     dotClass: "bg-emerald-400 animate-pulse",
   },
   [VOICE_STATES.SPEECH_SEGMENT_PROCESSING]: {
-    label: "Processing Speech...",
-    badgeClass: "border-teal-500/50 bg-teal-500/15 text-teal-300",
+    label: "Processing Speech",
+    badgeClass: "border-teal-500/40 bg-teal-500/10 text-teal-400",
     dotClass: "bg-teal-400",
   },
   [VOICE_STATES.WAITING_FOR_CONTINUATION]: {
-    label: "Waiting for continuation...",
-    badgeClass: "border-amber-500/40 bg-amber-500/10 text-amber-300",
-    dotClass: "bg-amber-400 animate-pulse",
+    label: "Waiting for continuation",
+    badgeClass: "border-buddy-warm/40 bg-buddy-warm/10 text-buddy-warm",
+    dotClass: "bg-buddy-warm animate-pulse",
   },
   [VOICE_STATES.GENERATING_RESPONSE]: {
-    label: "Generating Response...",
-    badgeClass: "border-indigo-500/50 bg-indigo-500/15 text-indigo-300",
-    dotClass: "bg-indigo-400",
+    label: "Generating Response",
+    badgeClass: "border-buddy-accent/40 bg-buddy-accent/10 text-buddy-accent",
+    dotClass: "bg-buddy-accent",
   },
   [VOICE_STATES.SPEAKING]: {
-    label: "Speaking (say Stop to interrupt)",
-    badgeClass: "border-cyan-500/50 bg-cyan-500/15 text-cyan-300",
-    dotClass: "bg-cyan-400 animate-pulse",
+    label: 'Speaking · Say "Stop" to interrupt',
+    badgeClass: "border-emerald-500/40 bg-emerald-500/10 text-emerald-400",
+    dotClass: "bg-emerald-400 animate-pulse",
   },
   [VOICE_STATES.INTERRUPTED]: {
     label: "Interrupted",
-    badgeClass: "border-amber-500/50 bg-amber-500/15 text-amber-300",
-    dotClass: "bg-amber-400",
+    badgeClass: "border-buddy-warm/40 bg-buddy-warm/10 text-buddy-warm",
+    dotClass: "bg-buddy-warm",
   },
   [VOICE_STATES.SESSION_PAUSED]: {
     label: "Session Paused",
-    badgeClass: "border-slate-600 bg-slate-800 text-slate-300",
-    dotClass: "bg-slate-400",
+    badgeClass: "border-buddy-border bg-buddy-card text-buddy-muted",
+    dotClass: "bg-buddy-subtle",
   },
   [VOICE_STATES.SESSION_ENDED]: {
     label: "Session Ended",
-    badgeClass: "border-slate-600 bg-slate-800 text-slate-300",
-    dotClass: "bg-slate-400",
+    badgeClass: "border-buddy-border bg-buddy-card text-buddy-muted",
+    dotClass: "bg-buddy-subtle",
   },
   [VOICE_STATES.ERROR]: {
     label: "Microphone Error",
-    badgeClass: "border-rose-500/50 bg-rose-500/15 text-rose-300",
+    badgeClass: "border-rose-500/40 bg-rose-500/10 text-rose-400",
     dotClass: "bg-rose-400",
   },
 };
@@ -102,32 +101,31 @@ export default function HandsFreeBar({
     muted && handsFreeEnabled
       ? {
           label: "Microphone Muted",
-          badgeClass: "border-amber-500/40 bg-amber-500/10 text-amber-300",
-          dotClass: "bg-amber-400",
+          badgeClass: "border-buddy-warm/40 bg-buddy-warm/10 text-buddy-warm",
+          dotClass: "bg-buddy-warm",
         }
       : STATE_CONFIG[voiceState] || STATE_CONFIG[VOICE_STATES.DISABLED];
 
   return (
-    <div className="border-b border-buddy-border bg-buddy-surface/50 px-5 py-2">
+    <div className="border-b border-buddy-border bg-buddy-surface/60 px-4 py-2 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2.5">
           <div
             role="status"
             aria-live="polite"
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${cfg.badgeClass}`}
+            className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1 text-xs font-medium ${cfg.badgeClass}`}
           >
-            <span className={`h-2 w-2 rounded-full ${cfg.dotClass}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${cfg.dotClass}`} />
             {voiceState === VOICE_STATES.GENERATING_RESPONSE && (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             )}
-            {voiceState === VOICE_STATES.WAKE_WORD_DETECTED && <Sparkles className="h-3.5 w-3.5" />}
             {voiceState === VOICE_STATES.SPEAKING && <Volume2 className="h-3.5 w-3.5" />}
             {voiceState === VOICE_STATES.SESSION_PAUSED && <PauseCircle className="h-3.5 w-3.5" />}
             {voiceState === VOICE_STATES.ERROR && <AlertCircle className="h-3.5 w-3.5" />}
             <span>{cfg.label}</span>
           </div>
 
-          <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+          <span className="inline-flex items-center gap-1 text-[11px] text-buddy-muted">
             {micActive && !muted ? (
               <>
                 <Mic className="h-3.5 w-3.5 text-emerald-400" />
@@ -135,25 +133,25 @@ export default function HandsFreeBar({
               </>
             ) : muted ? (
               <>
-                <MicOff className="h-3.5 w-3.5 text-amber-400" />
-                Mic Muted
+                <MicOff className="h-3.5 w-3.5 text-buddy-warm" />
+                Muted
               </>
             ) : (
               <>
-                <MicOff className="h-3.5 w-3.5 text-slate-500" />
+                <MicOff className="h-3.5 w-3.5 text-buddy-subtle" />
                 Mic Off
               </>
             )}
           </span>
 
           {lastHeard && handsFreeEnabled && (
-            <span className="hidden max-w-xs truncate text-[11px] text-slate-400 sm:inline">
-              Last: &ldquo;{lastHeard}&rdquo;
+            <span className="hidden max-w-xs truncate text-[11px] text-buddy-subtle sm:inline">
+              &ldquo;{lastHeard}&rdquo;
             </span>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {!handsFreeEnabled ? (
             <button
               type="button"
@@ -164,10 +162,10 @@ export default function HandsFreeBar({
                   ? 'Enable Hands-Free "Hey Buddy" Mode'
                   : "Wake-word speech recognition is not supported in this browser"
               }
-              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/15 px-3 py-1 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/25 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-md border border-buddy-border bg-buddy-card px-2.5 py-1 text-xs font-medium text-buddy-text transition-colors hover:border-buddy-accent hover:text-buddy-accent disabled:opacity-40"
             >
-              <Radio className="h-3.5 w-3.5" />
-              Enable Hands-Free Mode
+              <Radio className="h-3.5 w-3.5 text-buddy-accent" />
+              Hands-Free Mode
             </button>
           ) : (
             <>
@@ -175,7 +173,7 @@ export default function HandsFreeBar({
                 <button
                   type="button"
                   onClick={onResumeConversation}
-                  className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-500/25"
+                  className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-400 hover:bg-emerald-500/20"
                 >
                   <PlayCircle className="h-3.5 w-3.5" />
                   Resume
@@ -185,10 +183,10 @@ export default function HandsFreeBar({
               <button
                 type="button"
                 onClick={onToggleMute}
-                className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-medium ${
+                className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                   muted
-                    ? "border-amber-500/40 bg-amber-500/15 text-amber-300"
-                    : "border-buddy-border bg-buddy-bg text-slate-300 hover:text-white"
+                    ? "border-buddy-warm/40 bg-buddy-warm/10 text-buddy-warm"
+                    : "border-buddy-border bg-buddy-card text-buddy-muted hover:text-buddy-text"
                 }`}
               >
                 {muted ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
@@ -199,7 +197,7 @@ export default function HandsFreeBar({
                 <button
                   type="button"
                   onClick={onStopSpeaking}
-                  className="inline-flex items-center gap-1 rounded-xl border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-xs font-medium text-rose-300 hover:bg-rose-500/25"
+                  className="inline-flex items-center gap-1 rounded-md border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-400 hover:bg-rose-500/20"
                 >
                   <VolumeX className="h-3.5 w-3.5" />
                   Stop Speaking
@@ -210,19 +208,19 @@ export default function HandsFreeBar({
                 <button
                   type="button"
                   onClick={onEndConversation}
-                  className="inline-flex items-center gap-1 rounded-xl border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-xs font-medium text-rose-200 hover:bg-rose-500/25"
+                  className="inline-flex items-center gap-1 rounded-md border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-400 hover:bg-rose-500/20"
                 >
                   <PhoneOff className="h-3.5 w-3.5" />
-                  End Conversation
+                  End
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={onDisable}
-                className="rounded-xl border border-buddy-border bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-slate-700 hover:text-white"
+                className="rounded-md border border-buddy-border bg-buddy-card px-2.5 py-1 text-xs font-medium text-buddy-muted transition-colors hover:bg-buddy-hover hover:text-buddy-text"
               >
-                Disable Hands-Free
+                Disable
               </button>
             </>
           )}
@@ -231,24 +229,21 @@ export default function HandsFreeBar({
             type="button"
             onClick={() => setShowPrivacy((v) => !v)}
             aria-label="Voice privacy information"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+            className="rounded-md p-1 text-buddy-subtle transition-colors hover:bg-buddy-hover hover:text-buddy-text"
           >
             <Info className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
 
-      {errorMessage && <div className="mt-1.5 text-xs text-rose-300">{errorMessage}</div>}
+      {errorMessage && <div className="mt-1.5 text-xs text-rose-400">{errorMessage}</div>}
 
       {showPrivacy && (
-        <div className="mt-2 rounded-xl border border-buddy-border bg-buddy-bg/90 p-3 text-[11px] leading-relaxed text-slate-400">
-          <strong className="text-slate-200">Hands-Free Privacy &amp; Browser Limits:</strong>{" "}
-          Hands-free mode is off by default and only activates after you grant microphone
-          permission. Say &ldquo;Hey Buddy&rdquo; to enter Continuous Conversation Mode, ask
-          follow-up questions naturally, say &ldquo;Stop&rdquo; to interrupt, or say &ldquo;End
-          now&rdquo; to return to standby. Buddy AI never streams continuous background audio to
-          Groq, OpenAI, or Ollama. Note: browsers may pause or throttle microphone listening when
-          a tab is in the background or minimized.
+        <div className="mt-2 rounded-lg border border-buddy-border bg-buddy-bg p-3 text-[11px] leading-relaxed text-buddy-muted">
+          <strong className="text-buddy-text">Hands-Free Privacy:</strong> Hands-free mode is off
+          by default and only activates after microphone permission. Say &ldquo;Hey Buddy&rdquo; to
+          start Continuous Conversation Mode, &ldquo;Stop&rdquo; to interrupt, or &ldquo;End
+          now&rdquo; to return to standby. Audio is never streamed continuously in the background.
         </div>
       )}
     </div>
